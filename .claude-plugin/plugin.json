@@ -1,0 +1,7 @@
+{
+  "name": "promptgoat",
+  "description": "Type anything, however badly. Shows what you probably meant as quick picks, saves before every step so you can always go back, then suggests what to do next.",
+  "version": "1.0.0",
+  "author": { "name": "DanielLee27", "url": "https://github.com/DanielLee27" },
+  "repository": "https://github.com/DanielLee27/Promptgoat"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "promptgoat",
+  "owner": { "name": "DanielLee27" },
+  "plugins": [
+    {
+      "name": "promptgoat",
+      "source": "./",
+      "description": "Turns a lazy prompt into what you actually meant, with save points and next steps."
+    }
+  ]
+}
