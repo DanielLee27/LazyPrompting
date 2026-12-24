@@ -21,15 +21,15 @@ Type `/promptgoat` and then anything, however badly. It works out what you proba
 In Claude Code:
 
 ```
-/plugin marketplace add DanielLee27/Promptgoat
+/plugin marketplace add DanielLee27/LazyPrompting
 /plugin install promptgoat@promptgoat
 ```
 
 Or copy the skill in by hand:
 
 ```bash
-git clone https://github.com/DanielLee27/Promptgoat.git
-mkdir -p ~/.claude/skills && cp -R Promptgoat/skills/promptgoat ~/.claude/skills/
+git clone https://github.com/DanielLee27/LazyPrompting.git
+mkdir -p ~/.claude/skills && cp -R LazyPrompting/skills/promptgoat ~/.claude/skills/
 ```
 
 You need [Claude Code](https://claude.com/claude-code) and git. Tested on macOS only so far.
