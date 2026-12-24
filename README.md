@@ -62,17 +62,18 @@ Undo covers your project files. It can't bring back ignored files (`.env`, `node
 
 ## Does it get what you mean?
 
-We gave it 18 lazy prompts, each with a true meaning written down beforehand and hidden from it. Ten were ordinary. Eight were chosen because the true meaning was *not* the obvious one, like "the snake is way too small" meaning "it starts as a single square".
+Every test prompt had its true meaning written down first and hidden from promptgoat.
 
-| | Ordinary (10) | Hard (8) |
+| Kind of prompt | Example | Right meaning offered, or done straight away |
 |---|---|---|
-| First guess was right | 10 | 2 |
-| Right meaning was offered or done straight away | 10 | 8 |
-| Finished result passed every check | 10 | 8 |
+| Clear | "make dark roast 17 dollars" | 10 of 10 |
+| Lazy | "make the done ones go away" | 10 of 10 |
+| Nasty: the obvious reading is wrong | "the box is too small", meaning the *tick box* | 50 of 72 |
 
-So on hard prompts, read the options. "You pick, goat" goes with the first guess.
+- **Read the options on vague prompts.** "You pick, goat" goes with the first guess. That's usually right for lazy prompts, but it was right only 14 of 72 times on the nasty ones.
+- **If none of them fit, type a few words in Other.** That beats rewording the whole prompt.
 
-It's a small test: tiny projects, Claude Sonnet, one run each. The prompts were written by Claude, and the clicks were made by a tester who knew the true meaning. All 18 are in [tests/RESULTS.md](tests/RESULTS.md).
+These are small tests: tiny projects, Claude Sonnet, and prompts and scoring done by AI agents. Every prompt and score is in [tests/RESULTS.md](tests/RESULTS.md).
 
 ## Works with
 

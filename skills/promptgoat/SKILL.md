@@ -44,16 +44,25 @@ Make one AskUserQuestion call with two questions.
 
 **"Anything to add?"** Two options: **Just go**, and **Add more context** ("Type it in Other").
 
-The readings have to lead to visibly different results, and name real things in the project. Three wordings of the same job force a choice that doesn't matter. For "make the page look better" in a project with a cramped landing page:
+Spread the readings out. The first is the obvious one. The other two should be about something else entirely, because each option that repeats the first guess in another form is a slot where their real meaning could have been. Different ways or degrees of doing the same job count as one option: fold them together and settle the details yourself. To find the other two, picture the moment they typed this:
+- What had they just done, seen, or been asked by someone, that made them write these exact words?
+- What would they expect something like this to do that it doesn't do at all? People often describe a missing feature as if it were a fault or a feeling.
+- Which other part of the project could the same words point at?
+
+Name real things in the project, and make sure each option leads to a visibly different result. For "make the page look better" in a project with a cramped landing page:
 
 - Bad: "Improve the design", "Modernize the UI", "Enhance the visuals"
 - Good: "Fix the cramped spacing" (• more room between sections • same colors and text), "New look for the top" (• bigger headline, one button • rest untouched), "Make it work on phones" (• menu and cards stack properly • desktop stays the same)
 
 If they asked for several things, every reading covers all of them.
 
-If there is only one sensible reading, skip the question instead of inventing others. Say "Reading that as: ..." in one line and go to step 3; the save point covers you if it's wrong.
+Ask by default. The person came here because their wording is unreliable, and the reading that feels obvious to you is often not the one they meant. One click costs them a second, a wrong build costs them minutes and trust. So before skipping, try to think of a different thing the same words could be complaining about or wishing for: a missing feature rather than a wrong setting, the content rather than the look, one part rather than all of it. If you find one, ask, even when you're fairly sure.
 
-If they chose **Add more context** without typing any, ask for it in one line and wait. If you can't show buttons here, list the same options as numbered bullets and wait.
+Skip the question only when they named both the exact thing and the exact change ("make the top button say Join free"), or when they report a fault and you found the one bug in the code that causes it. Then say "Reading that as: ..." in one line and go to step 3.
+
+Anything they type themselves beats the option they clicked. If they chose **Add more context** without typing any, ask for it in one line and wait.
+
+If AskUserQuestion is missing or turned off, end your turn with the same options as a numbered list and wait for a reply. Having no buttons is not a reason to guess.
 
 **You pick, goat** means you settle every open choice yourself and don't come back with questions. It covers what to build. It isn't a yes to things a save point can't take back: deploying, pushing, publishing, sending messages, spending money, or deleting data that lives outside the project files. Those need a click on an option that says plainly what goes out and where ("• public link anyone can open • uploads to Netlify"). If they haven't given one, do everything up to that point, then make it the first option under "What next" instead of asking separately.
 
@@ -81,6 +90,8 @@ Do the work, then check it against "Done when" by actually running it where you 
 If a style or code-size skill such as ponytail is active, it decides how the code is written and this brief decides what gets built.
 
 ## 5. Log it and report
+
+Once the change is in and checked, on its own and not alongside the edits, so the log never claims work that didn't happen. If the edits failed or were refused, don't log the step; tell them nothing changed.
 
 ```
 sh "${CLAUDE_SKILL_DIR}/scripts/goat.sh" "${CLAUDE_PROJECT_DIR}" finish <<'GOAT'
