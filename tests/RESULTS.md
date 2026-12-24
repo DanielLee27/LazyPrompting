@@ -1,10 +1,10 @@
 # Meaning test
 
-How often does promptgoat work out what a lazy prompt really means? Every prompt had its true meaning written down first and hidden from the run. All runs used Claude Sonnet in tiny projects.
+How often does `/lazy` work out what a lazy prompt really means? Every prompt had its true meaning written down first and hidden from the run. All runs used Claude Sonnet in tiny projects.
 
 ## Hard prompts
 
-An AI agent that hadn't seen promptgoat wrote these, with one rule: the true meaning can't be the first thing a smart reader would guess. Each was run three times. The score is how many of the three menus had the true meaning on them. Separate AI judges scored the menus without knowing which version of promptgoat wrote them.
+An AI agent that hadn't seen `/lazy` wrote these, with one rule: the true meaning can't be the first thing a smart reader would guess. Each was run three times. The score is how many of the three menus had the true meaning on them. Separate AI judges scored the menus without knowing which version of `/lazy` wrote them.
 
 These 16 were used to improve the skill, so they flatter it: 32 of 48.
 
@@ -40,7 +40,7 @@ These 8 were kept back until the skill was finished: 18 of 24. The first version
 | this takes forever | Less typing, not that it's slow | 3/3 |
 | the money is wrong | Euro sign, not a wrong total | 0/3 |
 
-promptgoat asked in all 72 runs. Its first guess was right in 14 of them.
+`/lazy` asked in all 72 runs. Its first guess was right in 14 of them.
 
 The first version also skipped the question and went for the wrong meaning in 11 of 48 runs, which is why the skill now asks by default.
 

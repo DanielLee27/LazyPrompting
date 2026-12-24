@@ -1,35 +1,35 @@
 #!/bin/sh
-# promptgoat save points and step log.
+# lazy save points and step log.
 #
-#   goat.sh <project-dir> status | start "Title" | finish | undo | redo | back N | show N | log
+#   lazy.sh <project-dir> status | start "Title" | finish | undo | redo | back N | show N | log
 #
-# Everything lives in <project>/.promptgoat. Save points go in a private git
+# Everything lives in <project>/.lazy. Save points go in a private git
 # store there, so the project's own git history, branches and staging area are
 # never touched, and the project doesn't need to use git at all.
 set -u
 
-die() { echo "goat: $*"; exit 1; }
+die() { echo "lazy: $*"; exit 1; }
 
 # Ignore the caller's git setup: hooks, signing, line-ending rules and so on
 # could change or block a save.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_NAMESPACE GIT_PREFIX
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
-export GIT_AUTHOR_NAME=promptgoat GIT_AUTHOR_EMAIL=goat@localhost
-export GIT_COMMITTER_NAME=promptgoat GIT_COMMITTER_EMAIL=goat@localhost
+export GIT_AUTHOR_NAME=lazy GIT_AUTHOR_EMAIL=lazy@localhost
+export GIT_COMMITTER_NAME=lazy GIT_COMMITTER_EMAIL=lazy@localhost
 
 dir=${1:-}; cmd=${2:-status}
 [ $# -ge 2 ] && shift 2 || shift $#
 [ -n "$dir" ] || dir=$PWD
-cd "$dir" 2>/dev/null || { echo "goat: can't open $dir"; [ "$cmd" = status ] && exit 0; exit 1; }
+cd "$dir" 2>/dev/null || { echo "lazy: can't open $dir"; [ "$cmd" = status ] && exit 0; exit 1; }
 
 home=$(cd "${HOME:-/}" 2>/dev/null && pwd -P)
 top=$(git rev-parse --show-toplevel 2>/dev/null)
 [ -n "$top" ] && [ "$(cd "$top" && pwd -P)" != "$home" ] && cd "$top"
 root=$(pwd -P)
-G=$root/.promptgoat
+G=$root/.lazy
 
 g() { GIT_DIR="$G/git" GIT_WORK_TREE="$root" git -c core.quotePath=false "$@"; }
-has() { g rev-parse -q --verify "refs/goat/$1" >/dev/null 2>&1; }
+has() { g rev-parse -q --verify "refs/lazy/$1" >/dev/null 2>&1; }
 cur() { cat "$G/current" 2>/dev/null || echo 0; }
 total() { if [ -f "$G/ledger" ]; then grep -c . "$G/ledger"; else echo 0; fi; }
 parent() { awk -F'\t' -v n="$1" '$1==n{print $2}' "$G/ledger"; }
@@ -37,7 +37,7 @@ title() { awk -F'\t' -v n="$1" '$1==n{print $3}' "$G/ledger"; }
 
 # Walk the project, skipping folders that are never saved.
 walk() {
-  find . \( -name node_modules -o -name .venv -o -name venv -o -name .next -o -name .promptgoat \) -prune -o "$@"
+  find . \( -name node_modules -o -name .venv -o -name venv -o -name .next -o -name .lazy \) -prune -o "$@"
 }
 
 setup() {
@@ -55,10 +55,10 @@ setup() {
   echo '* -text -filter -ident !working-tree-encoding' > "$G/git/info/attributes"
 }
 
-# save <name>: record every project file as refs/goat/<name>
+# save <name>: record every project file as refs/lazy/<name>
 save() {
   ex=$G/git/info/exclude
-  printf '%s\n' /.promptgoat/ node_modules/ .venv/ venv/ __pycache__/ .next/ .DS_Store > "$ex"
+  printf '%s\n' /.lazy/ node_modules/ .venv/ venv/ __pycache__/ .next/ .DS_Store > "$ex"
 
   : > "$G/skipped"
   walk -name .git -prune -o -type f -size +20000000c -print 2>/dev/null | while IFS= read -r f; do
@@ -88,26 +88,26 @@ save() {
 }
 
 record() {
-  tree=$(g write-tree) && commit=$(g commit-tree "$tree" -m "$1") && g update-ref "refs/goat/$1" "$commit" ||
+  tree=$(g write-tree) && commit=$(g commit-tree "$tree" -m "$1") && g update-ref "refs/lazy/$1" "$commit" ||
     die "NOT SAVED: git couldn't write the save point"
 }
 
 # Set the files aside so redo can bring them back.
 stash_now() {
-  k=$(g for-each-ref refs/goat/undo | grep -c .); k=$((k + 1))
+  k=$(g for-each-ref refs/lazy/undo | grep -c .); k=$((k + 1))
   save "undo/$k"
 }
 
 # restore <from> <to>: make the files match <to>. <from> must be a fresh save.
 restore() {
   # Files in the way that <from> doesn't hold (ignored ones) get saved too, so nothing is lost.
-  g diff -z --name-only --no-renames --diff-filter=A "refs/goat/$1" "refs/goat/$2" | tr '\0' '\n' | while IFS= read -r f; do
+  g diff -z --name-only --no-renames --diff-filter=A "refs/lazy/$1" "refs/lazy/$2" | tr '\0' '\n' | while IFS= read -r f; do
     if [ -e "$f" ] || [ -L "$f" ]; then g add -f -- ":(literal)$f"; fi
   done
   record "$1"
-  err=$(g read-tree -m -u "refs/goat/$1" "refs/goat/$2" 2>&1) || die "couldn't go back, files left as they were: $err"
-  changed "refs/goat/$1" "refs/goat/$2"
-  if g diff --name-only "refs/goat/$1" "refs/goat/$2" |
+  err=$(g read-tree -m -u "refs/lazy/$1" "refs/lazy/$2" 2>&1) || die "couldn't go back, files left as they were: $err"
+  changed "refs/lazy/$1" "refs/lazy/$2"
+  if g diff --name-only "refs/lazy/$1" "refs/lazy/$2" |
     grep -Eq '(^|/)(package(-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|requirements.*\.txt|pyproject\.toml|Gemfile\.lock|Podfile\.lock)$'; then
     echo "dependencies changed: reinstall them"
   fi
@@ -160,7 +160,7 @@ start)
   c=$(cur); n=$(($(total) + 1))
   save "$n/before"
   # An earlier step that was never finished ends where this one begins.
-  [ "$c" -gt 0 ] && ! has "$c/after" && g update-ref "refs/goat/$c/after" "refs/goat/$n/before"
+  [ "$c" -gt 0 ] && ! has "$c/after" && g update-ref "refs/lazy/$c/after" "refs/lazy/$n/before"
   printf '%s\t%s\t%s\n' "$n" "$c" "$t" >> "$G/ledger"
   printf '# %s. %s\n%s\n\n%s\n' "$n" "$t" "$(date '+%Y-%m-%d %H:%M')" "$brief" > "$G/steps/$n.md"
   echo "$n" > "$G/current"; : > "$G/redo"
@@ -179,7 +179,7 @@ finish)
   printf '\n## Result\n%s\n' "$text" >> "$G/steps/$n.md"
   printf '## %s. %s\n%s\n\n%s\n\n' "$n" "$(title "$n")" "$(date '+%Y-%m-%d %H:%M')" "$text" >> "$G/log.md"
   echo "step $n logged. files:"
-  changed "refs/goat/$n/before" "refs/goat/$n/after"
+  changed "refs/lazy/$n/before" "refs/lazy/$n/after"
   warn_skipped ;;
 
 undo)
@@ -215,8 +215,8 @@ redo)
 show)
   need_steps; n=${1:-$(cur)}
   has "$n/before" || die "there is no step $n"
-  to=refs/goat/$n/after; has "$n/after" || to=
-  g diff --no-ext-diff "refs/goat/$n/before" $to | head -n 400 ;;
+  to=refs/lazy/$n/after; has "$n/after" || to=
+  g diff --no-ext-diff "refs/lazy/$n/before" $to | head -n 400 ;;
 
 log)
   need_steps; list 30; echo "full log: $G/log.md" ;;
